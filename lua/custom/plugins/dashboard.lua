@@ -13,21 +13,22 @@ require('dashboard').setup {
     winbar = false,
   },
   config = {
+    vertical_center = true,
     header = {
       '',
-      '  ███╗   ███╗██╗   ██╗███╗   ██╗███████╗ ██████╗ ██╗   ██╗██╗███╗   ███╗',
-      '  ████╗ ████║╚██╗ ██╔╝████╗  ██║██╔════╝██╔═══██╗██║   ██║██║████╗ ████║',
-      '  ██╔████╔██║ ╚████╔╝ ██╔██╗ ██║█████╗  ██║   ██║██║   ██║██║██╔████╔██║',
-      '  ██║╚██╔╝██║  ╚██╔╝  ██║╚██╗██║██╔══╝  ██║   ██║╚██╗ ██╔╝██║██║╚██╔╝██║',
-      '  ██║ ╚═╝ ██║   ██║   ██║ ╚████║███████╗╚██████╔╝ ╚████╔╝ ██║██║ ╚═╝ ██║',
-      '  ╚═╝     ╚═╝   ╚═╝   ╚═╝  ╚═══╝╚══════╝ ╚═════╝   ╚═══╝  ╚═╝╚═╝     ╚═╝',
+      '',
+      ' __  __   _   _   _           _       _  __     __  _',
+      '|  \\/  | (_) | | | |   __ _  | |__   (_) \\ \\   / / (_)  _ __ ___',
+      "| |\\/| | | | | |_| |  / _` | | '_ \\  | |  \\ \\ / /  | | | '_ ` _ \\",
+      '| |  | | | | |  _  | | (_| | | |_) | | |   \\ V /   | | | | | | | |',
+      '|_|  |_| |_| |_| |_|  \\__,_| |_.__/  |_|    \\_/    |_| |_| |_| |_|',
       '',
     },
     center = {
       {
         icon = ' ',
         icon_hl = 'DashboardIcon',
-        desc = 'Find File',
+        desc = 'Find File     ',
         desc_hl = 'DashboardDesc',
         key = 'f',
         key_hl = 'DashboardKey',
@@ -36,7 +37,7 @@ require('dashboard').setup {
       {
         icon = ' ',
         icon_hl = 'DashboardIcon',
-        desc = 'Recent Files',
+        desc = 'Recent Files  ',
         desc_hl = 'DashboardDesc',
         key = 'r',
         key_hl = 'DashboardKey',
@@ -45,7 +46,7 @@ require('dashboard').setup {
       {
         icon = ' ',
         icon_hl = 'DashboardIcon',
-        desc = 'New File',
+        desc = 'New File      ',
         desc_hl = 'DashboardDesc',
         key = 'n',
         key_hl = 'DashboardKey',
@@ -54,7 +55,7 @@ require('dashboard').setup {
       {
         icon = ' ',
         icon_hl = 'DashboardIcon',
-        desc = 'Git Status',
+        desc = 'Git Status    ',
         desc_hl = 'DashboardDesc',
         key = 'g',
         key_hl = 'DashboardKey',
@@ -63,7 +64,7 @@ require('dashboard').setup {
       {
         icon = ' ',
         icon_hl = 'DashboardIcon',
-        desc = 'Config Files',
+        desc = 'Config Files  ',
         desc_hl = 'DashboardDesc',
         key = 'c',
         key_hl = 'DashboardKey',
@@ -72,7 +73,7 @@ require('dashboard').setup {
       {
         icon = ' ',
         icon_hl = 'DashboardIcon',
-        desc = 'Quit',
+        desc = 'Quit          ',
         desc_hl = 'DashboardDesc',
         key = 'q',
         key_hl = 'DashboardKey',
