@@ -432,7 +432,7 @@ do
     pop = false,
     git_gutter_colors = false,
   }
-  -- Semantic grayscale shades for functions / classes / instances (see lua/custom/highlights.lua).
+  -- Palette-based UI and syntax colors (see lua/custom/highlights.lua).
   require('custom.highlights').apply()
 
   -- Highlight todo, notes, etc in comments
@@ -1026,6 +1026,9 @@ do
 
   -- LazyVim-style keymaps / behavior (see lua/custom/keymaps.lua)
   require 'custom.keymaps'
+
+  -- Re-apply the palette after every plugin has set up its highlights.
+  require('custom.highlights').apply()
   --
   -- `custom.plugins` automatically loads files from that directory, but their
   -- order is unspecified. If plugins depend on each other, keep them in the same
