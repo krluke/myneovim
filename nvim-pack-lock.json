@@ -18,6 +18,10 @@
       "rev": "d016443b1275c990cb7b278777e1129ee403191f",
       "src": "https://github.com/stevearc/conform.nvim"
     },
+    "dashboard-nvim": {
+      "rev": "fdc977ef53297ace518481dddb6e3eb7e25d84d3",
+      "src": "https://github.com/nvimdev/dashboard-nvim"
+    },
     "fidget.nvim": {
       "rev": "9e0201673e08e997e7cf52afca5565c70bd117f3",
       "src": "https://github.com/j-hui/fidget.nvim"
@@ -33,6 +37,10 @@
     "guess-indent.nvim": {
       "rev": "84a4987ff36798c2fc1169cbaff67960aed9776f",
       "src": "https://github.com/NMAC427/guess-indent.nvim"
+    },
+    "indent-blankline.nvim": {
+      "rev": "241f445e6b6e71880a5c535d450e36d9e85c9f61",
+      "src": "https://github.com/lukas-reineke/indent-blankline.nvim"
     },
     "lazygit.nvim": {
       "rev": "8557434b285217fd0e284da252638567cebb3240",
@@ -55,7 +63,7 @@
       "src": "https://github.com/nvim-mini/mini.nvim"
     },
     "miyabi.nvim": {
-      "rev": "2d2e7b353b2fa29e36cd13ccc2b897d610f72c3b",
+      "rev": "d598ab44bca18346201e11ddb7fd195f6fc0221e",
       "src": "https://github.com/krluke/miyabi.nvim"
     },
     "neo-tree.nvim": {
