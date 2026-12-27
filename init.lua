@@ -432,6 +432,8 @@ do
     pop = false,
     git_gutter_colors = false,
   }
+  -- Semantic grayscale shades for functions / classes / instances (see lua/custom/highlights.lua).
+  require('custom.highlights').apply()
 
   -- Highlight todo, notes, etc in comments
   vim.pack.add { gh 'folke/todo-comments.nvim' }

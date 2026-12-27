@@ -203,8 +203,8 @@ vim.api.nvim_create_autocmd('LspAttach', {
     lspmap('gI', vim.lsp.buf.implementation, 'Goto Implementation')
     lspmap('gy', vim.lsp.buf.type_definition, 'Goto Type Definition')
     lspmap('gD', vim.lsp.buf.declaration, 'Goto Declaration')
-    lspmap({ 'n', 'x' }, '<leader>ca', vim.lsp.buf.code_action, 'Code Action')
-    lspmap('n', '<leader>cr', vim.lsp.buf.rename, 'Rename')
+    lspmap('<leader>ca', vim.lsp.buf.code_action, 'Code Action', { 'n', 'x' })
+    lspmap('<leader>cr', vim.lsp.buf.rename, 'Rename')
   end,
 })
 
