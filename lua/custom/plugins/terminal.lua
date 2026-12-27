@@ -30,6 +30,37 @@ end
 -- Window the horizontal terminal should be docked beneath.
 local dock_target
 
+-- Remember the editor's mode (Normal vs Insert) when leaving it for a terminal
+-- so it can be restored when focus returns.
+local saved_editor_modes = {}
+local last_win_was_terminal = false
+
+local function is_terminal_window(win)
+  if type(win) ~= 'number' or not vim.api.nvim_win_is_valid(win) then return false end
+  local buf = vim.api.nvim_win_get_buf(win)
+  return vim.bo[buf].buftype == 'terminal' or vim.bo[buf].filetype == 'toggleterm'
+end
+
+local function remember_editor_mode(win)
+  if not is_editor_window(win) then return end
+  local mode = vim.api.nvim_get_mode().mode
+  saved_editor_modes[win] = mode:sub(1, 1) == 'i' and 'i' or 'n'
+end
+
+local function restore_editor_mode(win)
+  local mode = saved_editor_modes[win]
+  if not mode then return end
+  vim.schedule(function()
+    if vim.api.nvim_get_current_win() ~= win or not vim.api.nvim_win_is_valid(win) then return end
+    local current = vim.api.nvim_get_mode().mode
+    if mode == 'i' and not current:match '^i' then
+      vim.cmd 'startinsert'
+    elseif mode == 'n' and current:match '^i' then
+      vim.cmd 'stopinsert'
+    end
+  end)
+end
+
 local function dock_terminal(term)
   if term.direction ~= 'horizontal' or not term.window or not vim.api.nvim_win_is_valid(term.window) then return end
 
@@ -51,11 +82,30 @@ require('toggleterm').setup {
   shade_terminals = false,
   start_in_insert = true,
   persist_size = true,
-  persist_mode = true,
+  -- Always enter Terminal input mode when the terminal gains focus. Remembering
+  -- the terminal's own Normal mode made it look unresponsive after focus moved.
+  persist_mode = false,
   close_on_exit = true,
   auto_scroll = true,
   on_open = dock_terminal,
 }
+
+vim.api.nvim_create_autocmd({ 'WinLeave', 'WinEnter' }, {
+  group = vim.api.nvim_create_augroup('custom-terminal-editor-mode', { clear = true }),
+  callback = function(args)
+    local win = vim.api.nvim_get_current_win()
+    if args.event == 'WinLeave' then
+      remember_editor_mode(win)
+      return
+    end
+    if is_terminal_window(win) then
+      last_win_was_terminal = true
+    else
+      if is_editor_window(win) and last_win_was_terminal then restore_editor_mode(win) end
+      last_win_was_terminal = false
+    end
+  end,
+})
 
 function M.is_open() return select(1, require('toggleterm.ui').find_open_windows()) end
 
@@ -67,12 +117,21 @@ end
 
 function M.toggle(count)
   local toggleterm = require 'toggleterm'
+  local current = vim.api.nvim_get_current_win()
+  local opening = not M.is_open()
 
-  -- When opening from a sidebar or terminal, target the editing window so the
-  -- split is created in the right column and closing returns focus there.
-  if not M.is_open() then
+  if opening then
+    -- Remember the mode before switching windows (important when invoked from
+    -- Insert mode via <C-/>).
+    remember_editor_mode(current)
+    -- When opening from a sidebar or terminal, target the editing window so the
+    -- split is created in the right column and closing returns focus there.
     dock_target = find_editor_window()
-    if dock_target ~= vim.api.nvim_get_current_win() then vim.api.nvim_set_current_win(dock_target) end
+    if dock_target ~= current then vim.api.nvim_set_current_win(dock_target) end
+  elseif is_editor_window(current) then
+    -- Closing while already focused on the editor must not lose Insert mode.
+    remember_editor_mode(current)
+    vim.schedule(function() restore_editor_mode(current) end)
   end
 
   if count and count > 0 then

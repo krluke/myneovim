@@ -264,8 +264,10 @@ local terminal = require('custom.plugins.terminal')
 local function toggle_terminal() terminal.toggle(vim.v.count) end
 
 -- `<C-/>` is sent as `<C-_>` by many terminals, so map both spellings.
-map({ 'n', 't' }, '<C-/>', toggle_terminal, { desc = 'Toggle Terminal', silent = true })
-map({ 'n', 't' }, '<C-_>', toggle_terminal, { desc = 'Toggle Terminal', silent = true })
+-- Also mapped in Insert mode so the editor's Insert mode can be preserved when
+-- returning from the terminal.
+map({ 'n', 'i', 't' }, '<C-/>', toggle_terminal, { desc = 'Toggle Terminal', silent = true })
+map({ 'n', 'i', 't' }, '<C-_>', toggle_terminal, { desc = 'Toggle Terminal', silent = true })
 
 -- Resize the current window by 2 cells (or a count prefix, e.g. 5<C-Right>).
 -- Also mapped in terminal mode so the terminal can be resized while focused.
