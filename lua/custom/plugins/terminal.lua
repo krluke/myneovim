@@ -57,13 +57,20 @@ require('toggleterm').setup {
   on_open = dock_terminal,
 }
 
+function M.is_open() return select(1, require('toggleterm.ui').find_open_windows()) end
+
+-- The editing window to split or dock against, or nil if none exists.
+function M.editor_window()
+  local win = find_editor_window()
+  if is_editor_window(win) then return win end
+end
+
 function M.toggle(count)
   local toggleterm = require 'toggleterm'
 
   -- When opening from a sidebar or terminal, target the editing window so the
   -- split is created in the right column and closing returns focus there.
-  local has_open = select(1, require('toggleterm.ui').find_open_windows())
-  if not has_open then
+  if not M.is_open() then
     dock_target = find_editor_window()
     if dock_target ~= vim.api.nvim_get_current_win() then vim.api.nvim_set_current_win(dock_target) end
   end
