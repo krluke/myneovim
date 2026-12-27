@@ -423,17 +423,8 @@ do
   -- change the command under that to load whatever the name of that colorscheme is.
   --
   -- If you want to see what colorschemes are already installed, you can use `:Telescope colorscheme`.
-  vim.pack.add { gh 'binbandit/achroma.nvim' }
-  vim.cmd.colorscheme 'achroma'
-  require('achroma').setup {
-    mode = 'dark',
-    variant = 'default',
-    transparent = false,
-    pop = false,
-    git_gutter_colors = false,
-  }
-  -- Palette-based UI and syntax colors (see lua/custom/highlights.lua).
-  require('custom.highlights').apply()
+  vim.pack.add { gh 'krluke/miyabi.nvim' }
+  vim.cmd.colorscheme 'miyabi'
 
   -- Highlight todo, notes, etc in comments
   vim.pack.add { gh 'folke/todo-comments.nvim' }
@@ -1026,9 +1017,6 @@ do
 
   -- LazyVim-style keymaps / behavior (see lua/custom/keymaps.lua)
   require 'custom.keymaps'
-
-  -- Re-apply the palette after every plugin has set up its highlights.
-  require('custom.highlights').apply()
   --
   -- `custom.plugins` automatically loads files from that directory, but their
   -- order is unspecified. If plugins depend on each other, keep them in the same

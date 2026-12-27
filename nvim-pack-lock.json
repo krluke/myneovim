@@ -5,10 +5,6 @@
       "src": "https://github.com/L3MON4D3/LuaSnip",
       "version": "2.0.0 - 3.0.0"
     },
-    "achroma.nvim": {
-      "rev": "aef1475db795629c72bdeb6eb2c1c5f75777cc7f",
-      "src": "https://github.com/binbandit/achroma.nvim"
-    },
     "blink.cmp": {
       "rev": "78336bc89ee5365633bcf754d93df01678b5c08f",
       "src": "https://github.com/saghen/blink.cmp",
@@ -53,6 +49,10 @@
     "mini.nvim": {
       "rev": "017e1379c5a2670f4556de5354c2b8598976cb5e",
       "src": "https://github.com/nvim-mini/mini.nvim"
+    },
+    "miyabi.nvim": {
+      "rev": "c0197e392322bdd4df526c89359ba1564da3c6b8",
+      "src": "https://github.com/krluke/miyabi.nvim"
     },
     "neo-tree.nvim": {
       "rev": "f3f3bf73414e400cf9fc13fda50f00404a8f8ab1",
