@@ -13,10 +13,85 @@ local function root_dir()
   return vim.fs.root(0, { '.git' }) or vim.uv.cwd()
 end
 
-local function bufdelete(buf)
-  local ok, err = pcall(vim.api.nvim_buf_delete, buf, { force = false })
-  if not ok then vim.notify(tostring(err), vim.log.levels.WARN) end
+local bufdelete = require('custom.bufdelete')
+
+-- Switch to the other buffer of the current editing window.
+-- Unlike `:e #`, this skips side panels (neo-tree, trouble, quickfix), never
+-- creates splits, and ignores the leftover empty [No Name] startup buffer.
+local function switch_other_buffer()
+  local win = vim.api.nvim_get_current_win()
+  local curbuf = vim.api.nvim_get_current_buf()
+
+  -- If focus is in a side panel, act on the main editing window instead.
+  if vim.bo[curbuf].buftype ~= '' then
+    win = nil
+    for _, w in ipairs(vim.api.nvim_tabpage_list_wins(0)) do
+      local b = vim.api.nvim_win_get_buf(w)
+      if vim.bo[b].buftype == '' and vim.bo[b].filetype ~= 'neo-tree' then
+        win = w
+        break
+      end
+    end
+    if not win then return end
+    vim.api.nvim_set_current_win(win)
+    curbuf = vim.api.nvim_get_current_buf()
+  end
+
+  local function usable(buf)
+    return buf > 0
+      and buf ~= curbuf
+      and vim.api.nvim_buf_is_valid(buf)
+      and vim.bo[buf].buflisted
+      and vim.bo[buf].buftype == ''
+      -- ignore an untouched unnamed scratch buffer (e.g. initial [No Name])
+      and not (vim.api.nvim_buf_get_name(buf) == '' and not vim.bo[buf].modified)
+  end
+
+  -- 1) This window's alternate buffer, when it is a real buffer.
+  local alt = vim.api.nvim_win_call(win, function() return vim.fn.bufnr('#') end)
+  if usable(alt) then
+    vim.api.nvim_win_set_buf(win, alt)
+    return
+  end
+
+  -- 2) Otherwise fall back to the most recently used real buffer.
+  local candidates = vim.tbl_filter(function(b)
+    return usable(b.bufnr)
+  end, vim.fn.getbufinfo { buflisted = 1, bufloaded = 1 })
+  table.sort(candidates, function(a, b)
+    return a.lastused > b.lastused
+  end)
+  if candidates[1] then
+    vim.api.nvim_win_set_buf(win, candidates[1].bufnr)
+  else
+    vim.notify('No other buffer', vim.log.levels.INFO)
+  end
 end
+
+-- Once a real file is focused, remove the leftover empty [No Name] buffer from
+-- startup so it doesn't linger in bufferline / buffer pickers / alternate-file.
+vim.api.nvim_create_autocmd('BufEnter', {
+  group = vim.api.nvim_create_augroup('custom-clean-empty-buffer', { clear = true }),
+  callback = function()
+    if vim.bo.buftype ~= '' then return end
+    local cur = vim.api.nvim_get_current_buf()
+    if vim.api.nvim_buf_get_name(cur) == '' then return end
+    for _, b in ipairs(vim.api.nvim_list_bufs()) do
+      if
+        b ~= cur
+        and vim.api.nvim_buf_is_valid(b)
+        and vim.bo[b].buflisted
+        and vim.bo[b].buftype == ''
+        and not vim.bo[b].modified
+        and vim.api.nvim_buf_get_name(b) == ''
+      then
+        local lines = vim.api.nvim_buf_get_lines(b, 0, -1, false)
+        local is_empty = #lines == 0 or (#lines == 1 and lines[1] == '')
+        if is_empty then pcall(vim.api.nvim_buf_delete, b, { force = true }) end
+      end
+    end
+  end,
+})
 
 -- ============================================================
 -- Find / Buffers / Search (Telescope, LazyVim keys)
@@ -72,11 +147,12 @@ map('n', '<leader>be', function() neotree { source = 'buffers' } end, { desc = '
 -- ============================================================
 -- Buffers (bufferline, LazyVim keys)
 -- ============================================================
-map('n', '<leader>bb', '<cmd>e #<cr>', { desc = 'Switch to Other Buffer' })
-map('n', '<leader>`', '<cmd>e #<cr>', { desc = 'Switch to Other Buffer' })
+map('n', '<leader>bb', switch_other_buffer, { desc = 'Switch to Other Buffer' })
+map('n', '<leader>`', switch_other_buffer, { desc = 'Switch to Other Buffer' })
 map('n', '<leader>bd', function() bufdelete(0) end, { desc = 'Delete Buffer' })
 map('n', '<leader>bD', '<cmd>bdelete<cr>', { desc = 'Delete Buffer and Window' })
-map('n', '<leader>bo', '<cmd>BufferLineCloseOthers<cr>', { desc = 'Delete Other Buffers' })
+map('n', '<leader>bo', function() bufdelete.other() end, { desc = 'Delete Other Buffers' })
+map('n', '<leader>bi', function() bufdelete.invisible() end, { desc = 'Delete Invisible Buffers' })
 map('n', '<leader>bp', '<cmd>BufferLineTogglePin<cr>', { desc = 'Toggle Pin' })
 map('n', '<leader>bP', '<cmd>BufferLineGroupClose ungrouped<cr>', { desc = 'Delete Non-Pinned Buffers' })
 map('n', '<leader>br', '<cmd>BufferLineCloseRight<cr>', { desc = 'Delete Buffers to the Right' })

@@ -10,6 +10,8 @@ vim.pack.add {
 vim.keymap.set('n', '\\', '<Cmd>Neotree reveal<CR>', { desc = 'NeoTree reveal', silent = true })
 
 require('neo-tree').setup {
+  -- Never hijack side panels when opening a file from neo-tree.
+  open_files_do_not_replace_types = { 'terminal', 'Trouble', 'trouble', 'qf', 'Outline', 'edgy' },
   filesystem = {
     window = {
       mappings = {
