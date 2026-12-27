@@ -259,20 +259,16 @@ map('n', '<leader>gS', function() telescope().git_stash() end, { desc = 'Git Sta
 -- ============================================================
 -- Windows / general (LazyVim keys & behavior)
 -- ============================================================
-local function toggle_terminal()
-  local count = vim.v.count
-  if count > 0 then
-    require('toggleterm').toggle(count)
-  else
-    require('toggleterm').toggle()
-  end
-end
+local terminal = require('custom.plugins.terminal')
+
+local function toggle_terminal() terminal.toggle(vim.v.count) end
 
 -- `<C-/>` is sent as `<C-_>` by many terminals, so map both spellings.
 map({ 'n', 't' }, '<C-/>', toggle_terminal, { desc = 'Toggle Terminal', silent = true })
 map({ 'n', 't' }, '<C-_>', toggle_terminal, { desc = 'Toggle Terminal', silent = true })
 
 -- Resize the current window by 2 cells (or a count prefix, e.g. 5<C-Right>).
+-- Also mapped in terminal mode so the terminal can be resized while focused.
 local function resize_window(axis, delta)
   return function()
     local step = vim.v.count > 0 and vim.v.count or 2
@@ -282,10 +278,10 @@ local function resize_window(axis, delta)
   end
 end
 
-map('n', '<C-Left>', resize_window('width', -1), { desc = 'Decrease window width', silent = true })
-map('n', '<C-Right>', resize_window('width', 1), { desc = 'Increase window width', silent = true })
-map('n', '<C-Up>', resize_window('height', 1), { desc = 'Increase window height', silent = true })
-map('n', '<C-Down>', resize_window('height', -1), { desc = 'Decrease window height', silent = true })
+map({ 'n', 't' }, '<C-Left>', resize_window('width', -1), { desc = 'Decrease window width', silent = true })
+map({ 'n', 't' }, '<C-Right>', resize_window('width', 1), { desc = 'Increase window width', silent = true })
+map({ 'n', 't' }, '<C-Up>', resize_window('height', 1), { desc = 'Increase window height', silent = true })
+map({ 'n', 't' }, '<C-Down>', resize_window('height', -1), { desc = 'Decrease window height', silent = true })
 
 map('n', '<leader>-', '<C-W>s', { desc = 'Split Window Below', remap = true })
 map('n', '<leader>|', '<C-W>v', { desc = 'Split Window Right', remap = true })
