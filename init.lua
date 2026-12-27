@@ -423,13 +423,14 @@ do
   -- change the command under that to load whatever the name of that colorscheme is.
   --
   -- If you want to see what colorschemes are already installed, you can use `:Telescope colorscheme`.
-  vim.pack.add { gh 'folke/tokyonight.nvim' }
-  ---@diagnostic disable-next-line: missing-fields
-  require('tokyonight').setup {
-    transparent = true,
-    styles = {
-      comments = { italic = false }, -- Disable italics in comments
-    },
+  vim.pack.add { gh 'binbandit/achroma.nvim' }
+  vim.cmd.colorscheme 'achroma'
+  require('achroma').setup {
+    mode = 'dark',
+    varient = 'default',
+    transparent = false,
+    pop = false,
+    git_gutter_colors = false,
   }
 
   -- Load the colorscheme here.
