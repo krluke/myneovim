@@ -727,18 +727,27 @@ do
   --  See `:help lsp-config` for information about keys and how to configure
   ---@type table<string, vim.lsp.Config>
   local servers = {
-    -- clangd = {},
-    -- gopls = {},
-    -- pyright = {},
-    -- tsc = {},
-    --
-    -- Some languages (like rust) have entire language plugins that can be useful:
-    --    https://github.com/mrcjkb/rustaceanvim
-    --
-    -- But for many setups, the LSP (`rust_analyzer`) will work just fine
-    -- rust_analyzer = {},
-
     stylua = {}, -- Used to format Lua code
+
+    -- Web / TypeScript / React / Tailwind
+    ts_ls = {},
+    eslint = {},
+    tailwindcss = {},
+    cssls = {},
+    html = {},
+
+    -- Python / Rust / C / Go
+    pyright = {},
+    rust_analyzer = {},
+    clangd = {},
+    gopls = {},
+
+    -- Shell / config / markup
+    bashls = {},
+    jsonls = {},
+    yamlls = {},
+    taplo = {},
+    marksman = {},
 
     -- Special Lua Config, as recommended by neovim help docs
     lua_ls = {
@@ -797,7 +806,15 @@ do
   -- You can press `g?` for help in this menu.
   local ensure_installed = vim.tbl_keys(servers or {})
   vim.list_extend(ensure_installed, {
-    -- You can add other tools here that you want Mason to install
+    -- Formatters and linters used by conform.nvim and nvim-lint
+    'ruff',
+    'prettier',
+    'shfmt',
+    'shellcheck',
+    'markdownlint-cli2',
+    'yamllint',
+    'hadolint',
+    'goimports',
   })
 
   require('mason-tool-installer').setup { ensure_installed = ensure_installed }
@@ -818,28 +835,39 @@ do
   require('conform').setup {
     notify_on_error = false,
     format_on_save = function(bufnr)
-      -- You can specify filetypes to autoformat on save here:
-      local enabled_filetypes = {
-        -- lua = true,
-        -- python = true,
-      }
-      if enabled_filetypes[vim.bo[bufnr].filetype] then
-        return { timeout_ms = 500 }
-      else
-        return nil
-      end
+      -- Allow per-buffer or global opt-out with `vim.b.disable_autoformat` /
+      -- `vim.g.disable_autoformat`.
+      if vim.g.disable_autoformat or vim.b[bufnr].disable_autoformat then return nil end
+      return { timeout_ms = 500, lsp_format = 'fallback' }
     end,
     default_format_opts = {
-      lsp_format = 'fallback', -- Use external formatters if configured below, otherwise use LSP formatting. Set to `false` to disable LSP formatting entirely.
+      lsp_format = 'fallback', -- Use external formatters if configured below, otherwise use LSP formatting.
     },
-    -- You can also specify external formatters in here.
     formatters_by_ft = {
-      -- rust = { 'rustfmt' },
-      -- Conform can also run multiple formatters sequentially
-      -- python = { "isort", "black" },
-      --
-      -- You can use 'stop_after_first' to run the first available formatter from the list
-      -- javascript = { "prettierd", "prettier", stop_after_first = true },
+      lua = { 'stylua' },
+      python = { 'ruff_organize_imports', 'ruff_format' },
+      javascript = { 'prettierd', 'prettier', stop_after_first = true },
+      javascriptreact = { 'prettierd', 'prettier', stop_after_first = true },
+      typescript = { 'prettierd', 'prettier', stop_after_first = true },
+      typescriptreact = { 'prettierd', 'prettier', stop_after_first = true },
+      json = { 'prettierd', 'prettier', stop_after_first = true },
+      jsonc = { 'prettierd', 'prettier', stop_after_first = true },
+      yaml = { 'prettierd', 'prettier', stop_after_first = true },
+      markdown = { 'prettierd', 'prettier', stop_after_first = true },
+      html = { 'prettierd', 'prettier', stop_after_first = true },
+      css = { 'prettierd', 'prettier', stop_after_first = true },
+      scss = { 'prettierd', 'prettier', stop_after_first = true },
+      less = { 'prettierd', 'prettier', stop_after_first = true },
+      graphql = { 'prettierd', 'prettier', stop_after_first = true },
+      toml = { 'taplo' },
+      go = { 'goimports', 'gofmt' },
+      rust = { 'rustfmt' },
+      sh = { 'shfmt' },
+      bash = { 'shfmt' },
+      zsh = { 'shfmt' },
+      fish = { 'fish_indent' },
+      c = { 'clang-format' },
+      cpp = { 'clang-format' },
     },
   }
 

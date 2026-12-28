@@ -329,10 +329,12 @@ if ok then
   wk.add {
     { '<leader>b', group = 'buffer' },
     { '<leader>c', group = 'code' },
+    { '<leader>d', group = 'debug' },
     { '<leader>f', group = 'file/find' },
     { '<leader>g', group = 'git' },
     { '<leader>gh', group = 'hunks' },
     { '<leader>q', group = 'quit/session' },
+    { '<leader>t', group = 'test/toggle' },
     { '<leader>u', group = 'ui' },
     { '<leader>x', group = 'diagnostics/quickfix' },
   }
