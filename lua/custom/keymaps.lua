@@ -269,6 +269,17 @@ local function toggle_terminal() terminal.toggle(vim.v.count) end
 map({ 'n', 'i', 't' }, '<C-/>', toggle_terminal, { desc = 'Toggle Terminal', silent = true })
 map({ 'n', 'i', 't' }, '<C-_>', toggle_terminal, { desc = 'Toggle Terminal', silent = true })
 
+-- Window navigation from Terminal mode as well, so Ctrl+hjkl works while the
+-- terminal has focus (terminal input mode would otherwise send them to shell).
+local function navigate_window(dir)
+  return function() vim.cmd('wincmd ' .. dir) end
+end
+
+map('t', '<C-h>', navigate_window 'h', { desc = 'Move focus to the left window', silent = true })
+map('t', '<C-j>', navigate_window 'j', { desc = 'Move focus to the lower window', silent = true })
+map('t', '<C-k>', navigate_window 'k', { desc = 'Move focus to the upper window', silent = true })
+map('t', '<C-l>', navigate_window 'l', { desc = 'Move focus to the right window', silent = true })
+
 -- Resize the current window by 2 cells (or a count prefix, e.g. 5<C-Right>).
 -- Also mapped in terminal mode so the terminal can be resized while focused.
 local function resize_window(axis, delta)
