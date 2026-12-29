@@ -920,6 +920,12 @@ do
       -- See `:help blink-cmp-config-keymap` for defining your own keymap
       preset = 'default',
 
+      -- Use Tab / Shift+Tab to cycle through completion suggestions. When no
+      -- completion is active they fall back to normal snippet/tab behavior.
+      ['<Tab>'] = { 'select_next', 'snippet_forward', 'fallback' },
+      ['<S-Tab>'] = { 'select_prev', 'snippet_backward', 'fallback' },
+      ['<CR>'] = { 'accept', 'fallback' },
+
       -- For more advanced Luasnip keymaps (e.g. selecting choice nodes, expansion) see:
       --    https://github.com/L3MON4D3/LuaSnip?tab=readme-ov-file#keymaps
     },
@@ -934,6 +940,15 @@ do
       -- By default, you may press `<c-space>` to show the documentation.
       -- Optionally, set `auto_show = true` to show the documentation after a delay.
       documentation = { auto_show = false, auto_show_delay_ms = 500 },
+      list = {
+        selection = {
+          -- Keep the first suggestion highlighted, but only insert it when
+          -- accepted (<CR>/<C-y>). This makes Tab / Shift+Tab cycle cleanly
+          -- through suggestions without toggling into an unselected state.
+          preselect = true,
+          auto_insert = false,
+        },
+      },
     },
 
     sources = {
@@ -1039,7 +1054,7 @@ do
   -- require 'kickstart.plugins.debug'
   -- require 'kickstart.plugins.indent_line'
   -- require 'kickstart.plugins.lint'
-  -- require 'kickstart.plugins.autopairs'
+  require 'kickstart.plugins.autopairs'
   require 'kickstart.plugins.neo-tree'
 
   -- NOTE: You can add your own plugins, configuration, etc. in `lua/custom/plugins/*.lua`.
